@@ -1,86 +1,73 @@
-"""This file contains a solution for a prime based coding test.
+"""Generate primes strictly below a positive integer."""
 
-It is a variation on the sieve of Eratosthenes.
-
-Sift the Two's and Sift the Three's,
-The Sieve of Eratosthenes.
-When the multiples sublime,
-The numbers that remain are Prime.
-
-https://en.wikipedia.org/wiki/Eratosthenes
-"""
-import time
-from itertools import compress
+import argparse
 from math import isqrt
-import primesieve
 
 import numpy as np
+from numpy.typing import NDArray
 
 
-def prime_solution(starting_number: int):
-    """
-    Return a list of primes.
+def _validate_bound(bound: int) -> None:
+    if type(bound) is not int or bound < 1:
+        raise ValueError("The upper bound must be a positive integer.")
 
-    Note if the number submitted is a prime it will not be returned as we are looking
-    for primes less than that number.
-    :param starting_number: the upper bound of our search
-    :return: primes: a list of primes
-    """
-    if type(starting_number) is not int:
-        raise ValueError(" This system requires an integer.")
-    # check for negative
-    if starting_number < 1:
-        raise ValueError(" This system requires an valid positive integer.")
-    # 1 is not a prime we can immediately return an empty list.
-    # If the starting number is 2 we can immediately return an empty list
-    # as we are returning primes less than 2 and there are none.
-    primes = []
-    if starting_number <= 3:
-        return primes
 
-    # there are multiple possible solutions I have gone with the sieve of Eratosthenes
-    # user numpy here as it more efficiently builds large arrays
-    primes = np.full(starting_number, True, dtype=bool)
-    # zero is not a prime
-    primes[0] = False
-    # 1 is not a prime
-    primes[1] = False
+def prime_solution(starting_number: int) -> list[int]:
+    """Return primes below starting_number using the sieve of Eratosthenes."""
+    _validate_bound(starting_number)
+    if starting_number <= 2:
+        return []
 
-    # we only need to check up to the square root of the starting number to validate
-    for prime in range(2, isqrt(starting_number) + 1):
-        #  if this has not changed, it is a prime
-        if primes[prime]:
-            # its multiples should be updated as they are not primes
-            for i in range(prime * 2, starting_number, prime):
-                primes[i] = False
+    sieve = np.ones(starting_number, dtype=bool)
+    sieve[:2] = False
+    for prime in range(2, isqrt(starting_number - 1) + 1):
+        if sieve[prime]:
+            sieve[prime * prime :: prime] = False
+    return np.flatnonzero(sieve).tolist()
 
-    #  compress is more efficient for bigger lists
-    all_primes = list(compress(range(len(primes)), primes))
-    # remove the print as it slows performance
-    # print(all_primes)
-    return all_primes
 
-def get_primes(n):
-    """ Input n>=6, Returns a array of primes, 2 <= p < n."""
-    sieve = np.ones(n // 3 + (n % 6 == 2), dtype=np.bool)
-    for i in range(1, int(n ** 0.5) // 3 + 1):
+def get_primes(n: int) -> NDArray[np.intp]:
+    """Return primes below n as a NumPy array using a 6k ± 1 wheel."""
+    _validate_bound(n)
+    if n <= 3:
+        return np.arange(2, n, dtype=np.intp)
+
+    sieve = np.ones(n // 3 + (n % 6 == 2), dtype=bool)
+    for i in range(1, (isqrt(n - 1) + 2) // 3):
         if sieve[i]:
-            k = 3 * i + 1 | 1
-            sieve[k * k // 3::2 * k] = False
-            sieve[k * (k - 2 * (i & 1) + 4) // 3::2 * k] = False
-    return np.r_[2, 3, ((3 * np.nonzero(sieve)[0][1:] + 1) | 1)]
+            prime = (3 * i + 1) | 1
+            sieve[prime * prime // 3 :: 2 * prime] = False
+            sieve[prime * (prime - 2 * (i & 1) + 4) // 3 :: 2 * prime] = False
+    candidates = (3 * np.flatnonzero(sieve)[1:] + 1) | 1
+    return np.concatenate((np.array([2, 3], dtype=np.intp), candidates))
 
-def get_primes_via_import(start_number):
-    """use a package built for primes."""
-    return primesieve.primes(start_number)
+
+def get_primes_via_import(start_number: int) -> list[int]:
+    """Return primes below start_number using primesieve if installed."""
+    _validate_bound(start_number)
+    if start_number <= 2:
+        return []
+
+    try:
+        import primesieve
+    except ModuleNotFoundError as error:
+        if error.name != "primesieve":
+            raise
+        return get_primes(start_number).tolist()
+    return primesieve.primes(start_number - 1)
+
+
+def main() -> None:
+    """Print primes below the bound supplied on the command line."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bound", type=int, nargs="?", default=100, help="exclusive bound (default: 100)")
+    args = parser.parse_args()
+    try:
+        primes = prime_solution(args.bound)
+    except ValueError as error:
+        parser.error(str(error))
+    print(primes)
 
 
 if __name__ == "__main__":
-    # change this if you wish
-    start = time.perf_counter()
-    start_number = 30000000
-    # prime_solution(start_number)
-    # get_primes(start_number)
-    get_primes_via_import(start_number)
-    elapsed = time.perf_counter() - start
-    print(elapsed)
+    main()

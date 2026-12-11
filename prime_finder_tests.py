@@ -62,6 +62,12 @@ def test_optional_backend_uses_inclusive_endpoint(monkeypatch):
     assert get_primes_via_import(7) == [2, 3, 5]
 
 
+def test_installed_native_backend():
+    pytest.importorskip("primesieve")
+    for bound in (1, 2, 3, 7, 30, 250):
+        assert get_primes_via_import(bound) == prime_solution(bound)
+
+
 @pytest.mark.parametrize(
     ("bound", "code", "output"),
     [("7", 0, "[2, 3, 5]"), ("0", 2, "positive integer"), ("abc", 2, "invalid int value")],

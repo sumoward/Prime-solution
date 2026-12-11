@@ -52,10 +52,12 @@ All three APIs materialize their results, so choose a bound that fits your
 available memory.
 
 To try the native backend, run `python -m pip install ".[native]"`.
-The binding bundles its C++ primesieve library. If pip builds it from
-source, you'll need a C++ compiler and Python development headers (on
-Debian/Ubuntu: `g++` and `python3-dev`). The CLI and NumPy implementations
-do not require these native build tools.
+Building the bindings from source requires a C++ compiler and development
+headers for your Python version. On Python 3.10 the binding bundles the
+C++ library. On Python 3.11 and later, install the primesieve 12.x C++
+library and its headers first (on Ubuntu 24.04: `libprimesieve-dev`).
+Ubuntu 22.04's packaged primesieve 7.x is too old for that binding.
+The CLI and NumPy implementations do not require these native build tools.
 
 ## Development
 

@@ -51,11 +51,11 @@ The NumPy sieves use O(n log log n) time and O(n) space for a bound of n.
 All three APIs materialize their results, so choose a bound that fits your
 available memory.
 
-To try the native backend, install the C++ primesieve development library,
-a C++ compiler, and Python development headers first (on Debian/Ubuntu:
-`libprimesieve-dev`, `g++`, and `python3-dev`), then run
-`python -m pip install ".[native]"`. The CLI and NumPy implementations do
-not require these native build tools.
+To try the native backend, run `python -m pip install ".[native]"`.
+The binding bundles its C++ primesieve library. If pip builds it from
+source, you'll need a C++ compiler and Python development headers (on
+Debian/Ubuntu: `g++` and `python3-dev`). The CLI and NumPy implementations
+do not require these native build tools.
 
 ## Development
 

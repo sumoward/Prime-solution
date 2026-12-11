@@ -54,7 +54,7 @@ def get_primes_via_import(start_number: int) -> list[int]:
         if error.name != "primesieve":
             raise
         return get_primes(start_number).tolist()
-    return primesieve.primes(start_number - 1)
+    return list(primesieve.primes(start_number - 1))
 
 
 def main() -> None:

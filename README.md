@@ -71,3 +71,14 @@ python -m pytest
 `requirements.txt` pins the development and CI dependencies. The suite
 checks exclusive bounds, invalid input, agreement with trial division, and
 the command line.
+
+## Documentation
+
+- Wiki seed (to be published to the GitHub wiki): [wiki/Home.md](wiki/Home.md); once published: https://github.com/sumoward/Prime-solution/wiki
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security: [SECURITY.md](SECURITY.md)
+- Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
